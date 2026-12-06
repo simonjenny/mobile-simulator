@@ -1,8 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const stage = $("stage"), row = $("row"), addr = $("addr");
-const state = { deviceId: "iphone-17", landscape: false, dark: false, zoom: "fit", chrome: true, realId: false, extra: [] };
+const DEFAULTS = { deviceId: "iphone-17", landscape: false, dark: false, zoom: "fit", chrome: true, realId: false, extra: [] };
+const state = { ...DEFAULTS };
 let url = new URLSearchParams(location.search).get("url") || ""; // current page; follows navigation inside the main device
-let cards = [], built = "", scale = 1, tabId = null;
+let cards = [], built = "", scale = 1, tabId = null, profileHost = "";
 const ids = () => [state.deviceId, ...state.extra];
 
 // ---------- icons ----------
@@ -136,20 +137,39 @@ async function apply({ reload }) {
   await send({ type: "sim:set", device: deviceById(state.deviceId), devices: ids().map(deviceById), opts: { dark: state.dark, realIdentity: state.realId } });
   if (reload && url) { for (const c of cards) { c.loading = true; c.view.src = url; } progress(); }
 }
-const save = () => chrome.storage.local.set({ sim2: state });
+// ---------- per-host profiles ----------
+// one storage key per host ("www.x.ch", "dev.x.ch" and "localhost:3000" are separate); unknown hosts start from DEFAULTS
+// ponytail: profiles are never pruned (~200 bytes each); add a reset/manage UI if they pile up
+const hostOf = (u) => { try { return new URL(u).host; } catch { return ""; } };
+const save = () => profileHost && chrome.storage.local.set({ ["p:" + profileHost]: state });
 const change = (patch, { reload = false } = {}) => { Object.assign(state, patch); layout(); save(); return apply({ reload }); };
+async function loadProfile(u) { // switches to u's host profile; resolves to a toast message if the settings changed
+  const h = hostOf(u);
+  if (h === profileHost) return null;
+  profileHost = h;
+  const before = JSON.stringify(state), saved = h && (await chrome.storage.local.get("p:" + h))["p:" + h];
+  Object.assign(state, DEFAULTS, saved);
+  if (!DEVICES.some((d) => d.id === state.deviceId)) state.deviceId = DEFAULTS.deviceId;
+  state.extra = state.extra.filter((id, i, a) => id !== state.deviceId && a.indexOf(id) === i && DEVICES.some((d) => d.id === id));
+  return JSON.stringify(state) === before ? null : (saved ? "Profile for " : "Default settings for ") + h;
+}
 
-// background.js reports navigations inside the main device so the address bar, device bars and reloads follow along
-chrome.runtime.onMessage.addListener((m) => {
-  if (m?.type === "sim:nav" && m.tabId === tabId && m.device === state.deviceId && m.url !== url) setUrl(m.url);
+// background.js reports navigations inside the main device so the address bar, device bars, reloads and profile follow along
+chrome.runtime.onMessage.addListener(async (m) => {
+  if (m?.type !== "sim:nav" || m.tabId !== tabId || m.device !== state.deviceId || m.url === url) return;
+  setUrl(m.url);
+  const msg = await loadProfile(m.url);
+  if (msg) { layout(); apply({ reload: true }); toast(msg); }
 });
 
 // ---------- address bar ----------
-$("addr-form").onsubmit = (e) => {
+$("addr-form").onsubmit = async (e) => {
   e.preventDefault();
   const u = normalize(addr.value);
   if (!u) { addr.classList.add("bad"); toast("That doesn't look like a web address."); return; }
   addr.blur();
+  const msg = await loadProfile(u);
+  if (msg) toast(msg);
   setUrl(u);
   layout();
   apply({ reload: true });
@@ -296,9 +316,8 @@ $("shot").onclick = shot;
 
 // ---------- init ----------
 (async () => {
-  Object.assign(state, (await chrome.storage.local.get("sim2")).sim2);
-  if (!DEVICES.some((d) => d.id === state.deviceId)) state.deviceId = "iphone-17";
-  state.extra = state.extra.filter((id) => id !== state.deviceId && DEVICES.some((d) => d.id === id));
+  chrome.storage.local.remove("sim2"); // old global settings (≤ 0.3.0), replaced by per-host profiles
+  if (url) await loadProfile(url);
   tabId = (await chrome.tabs.getCurrent())?.id ?? null;
   if (url) setUrl(url); else addr.focus();
   layout();

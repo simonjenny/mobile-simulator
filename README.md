@@ -1,6 +1,6 @@
 # Mobile Simulator
 
-A Chrome extension that shows any website inside realistic phone, foldable and tablet frames, right in the tab you are on. Compare several devices side by side, rotate them, switch to dark mode and take screenshots.
+A Chrome extension that shows any website inside realistic phone, foldable and tablet frames, right in the tab you are on. Compare several devices side by side, rotate them, switch to dark mode and take screenshots. Your setup is remembered for each site.
 
 ![Mobile Simulator showing a page on an iPhone 17, a Pixel 8 and an iPad mini side by side](docs/screenshot-trustlytics.png)
 
@@ -8,6 +8,7 @@ A Chrome extension that shows any website inside realistic phone, foldable and t
 
 - **46 devices:** iPhones up to the iPhone 18 Pro Max and iPhone Air, Pixel, Galaxy, OnePlus and Xiaomi phones, foldables, and iPads up to the M5 iPad Pro. Search by name, brand or size (for example `390x844`).
 - **Compare side by side:** add as many devices as you like next to the main one.
+- **Per-site profiles:** every host keeps its own setup, so `www.example.ch` and `dev.example.ch` can use different devices. See [Site profiles](#site-profiles).
 - **Device identity:** the site sees the device's user agent, client hints, pixel ratio and touch input, so it serves its real mobile version.
 - **Real browser identity:** one click sends your true browser instead. Use it when a site keeps asking you to verify that you are human. The device size stays the same.
 - **Dark mode:** sets `prefers-color-scheme` for the page.
@@ -19,7 +20,7 @@ A Chrome extension that shows any website inside realistic phone, foldable and t
 
 ## Install
 
-1. Download [`mobile-simulator-v0.3.0.zip`](https://github.com/simonjenny/mobile-simulator/releases/latest) from the latest release and unzip it. You can also clone this repository instead.
+1. Download the `.zip` file from the [latest release](https://github.com/simonjenny/mobile-simulator/releases/latest) and unzip it. You can also clone this repository instead.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the unzipped folder (or the repository folder).
 
@@ -28,6 +29,15 @@ Requires Chrome 110 or newer.
 ## Use
 
 Click the extension icon, or press `Alt+Shift+M`, on any web page. The tab turns into the simulator. Click the icon again, or the × in the toolbar, to return to the page you are viewing.
+
+### Site profiles
+
+The simulator remembers your settings for each host. This covers the main device, the compared devices, rotation, dark mode, the status bar and browser UI, zoom and real browser identity.
+
+- A profile belongs to the full host name, including the port. `www.example.ch`, `dev.example.ch`, `localhost:3000` and `localhost:5173` each have their own. All paths on one host share it.
+- A host you have not used yet starts with the defaults: iPhone 17, portrait, light mode, zoom to fit.
+- When you type an address or follow a link to another host, the simulator switches to that host's profile and shows a short notice.
+- Profiles are stored in your browser only. Removing the extension deletes them.
 
 ### Keyboard shortcuts
 
