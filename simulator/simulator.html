@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobile Simulator</title>
+  <link rel="icon" href="../icons/16.png">
+  <link rel="stylesheet" href="../shared/frames.css">
+  <link rel="stylesheet" href="simulator.css">
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <button id="close" class="icon" title="Close simulator and open this page normally" aria-label="Close simulator">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <form class="addr" id="addr-form" autocomplete="off">
+        <button id="reload" class="icon" type="button" title="Reload (⇧R)" aria-label="Reload">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5"/></svg>
+        </button>
+        <input id="addr" type="text" inputmode="url" spellcheck="false" placeholder="Enter a URL to preview" aria-label="Address (L)">
+      </form>
+
+      <div class="tb-group">
+        <div class="dd" id="device-dd">
+          <button class="dd-trigger" id="device-trigger" type="button" title="Choose device (/)" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dd-ico" id="device-ico"></span>
+            <span class="dd-label" id="device-label">Device</span>
+            <span class="dims" id="dims"></span>
+            <svg class="dd-caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="dd-panel" id="device-panel" hidden>
+            <div class="dd-head">
+              <span id="dd-title">Choose a device</span>
+              <input id="dd-search" type="search" placeholder="Search name, brand or size" aria-label="Search devices" spellcheck="false">
+            </div>
+            <div class="dd-list" id="dd-list" role="listbox" aria-label="Devices"></div>
+          </div>
+        </div>
+        <button id="add" class="icon" title="Compare: add a device side by side (A)" aria-label="Add device">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <span class="tb-sep"></span>
+
+      <div class="tb-group">
+        <button id="rotate" class="icon" title="Rotate (R)" aria-label="Rotate" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a9 9 0 0 1 9-6M21 15a9 9 0 0 1-9 6"/></svg>
+        </button>
+        <button id="dark" class="icon" title="Dark mode (D)" aria-label="Dark mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <button id="chrome" class="icon" title="Status bar and browser UI (B)" aria-label="Device bars" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M6 7.5h12M6 16.5h12"/></svg>
+        </button>
+        <select id="zoom" title="Zoom (+ / − / 0 to fit, or Ctrl/⌘ + scroll)" aria-label="Zoom">
+          <option value="custom" hidden>Custom</option>
+          <option value="fit" selected>Fit</option>
+          <option value="150">150%</option>
+          <option value="125">125%</option>
+          <option value="100">100%</option>
+          <option value="75">75%</option>
+          <option value="50">50%</option>
+        </select>
+      </div>
+
+      <span class="tb-sep"></span>
+
+      <div class="tb-group">
+        <button id="shot" class="icon" title="Screenshot (S)" aria-label="Screenshot">
+          <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.2"/></svg>
+        </button>
+        <button id="present" class="icon" title="Present fullscreen (P)" aria-label="Present fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button id="ext" class="icon" title="Open page in a new tab" aria-label="Open in new tab">
+          <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+        </button>
+        <button id="real-id" class="icon" title="Real browser identity: send your true browser to the site but keep the device size. Use it when a site loops on “verify you are human”." aria-label="Real browser identity" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/><path d="M9 11.5l2 2 4-4"/></svg>
+        </button>
+      </div>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+    </header>
+
+    <main class="stage" id="stage"><div class="row" id="row"></div></main>
+    <template id="tpl">
+      <div class="slot">
+        <div class="device-card">
+          <div class="device">
+            <div class="device__frame">
+              <span class="device__btn device__btn--power"></span>
+              <span class="device__btn device__btn--vol"></span>
+              <div class="device__screen">
+                <div class="device__notch"></div>
+                <div class="device__statusbar"></div>
+                <div class="device__chrome device__chrome--top"></div>
+                <iframe class="device__viewport" title="Preview" allow="fullscreen; clipboard-read; clipboard-write; geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <div class="device__chrome device__chrome--bottom"></div>
+                <div class="device__empty"><div><b>Nothing to preview yet</b><br>Type a web address in the bar above.</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="device-cap"></div>
+        </div>
+      </div>
+    </template>
+    <button id="present-exit" class="present-exit" title="Exit presentation (Esc)">Exit presentation</button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="devices.js"></script>
+  <script src="simulator.js"></script>
+</body>
+</html>
