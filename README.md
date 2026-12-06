@@ -2,7 +2,7 @@
 
 A Chrome extension that shows any website inside realistic phone, foldable and tablet frames, right in the tab you are on. Compare several devices side by side, rotate them, switch to dark mode and take screenshots.
 
-![Mobile Simulator showing a page on an iPhone 17, a Pixel 8 and an iPad mini side by side](docs/screenshot.png)
+![Mobile Simulator showing a page on an iPhone 17, a Pixel 8 and an iPad mini side by side](docs/screenshot-trustlytics.png)
 
 ## Features
 
