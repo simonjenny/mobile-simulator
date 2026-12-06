@@ -19,9 +19,9 @@ A Chrome extension that shows any website inside realistic phone, foldable and t
 
 ## Install
 
-1. Download or clone this repository.
+1. Download [`mobile-simulator-v0.3.0.zip`](https://github.com/simonjenny/mobile-simulator/releases/latest) from the latest release and unzip it. You can also clone this repository instead.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the repository folder.
+3. Click **Load unpacked** and choose the unzipped folder (or the repository folder).
 
 Requires Chrome 110 or newer.
 
