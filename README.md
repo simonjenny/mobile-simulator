@@ -76,3 +76,7 @@ All header rules are session rules scoped to the simulator tab. They are removed
 | `icons/` | Extension icons, with SVG sources in `icons/src/` |
 
 To add a device, add a line to `simulator/devices.js` and its release year to the `YEAR` table, then run `node simulator/devices.js` to check the catalog.
+
+## License
+
+[MIT](LICENSE)
