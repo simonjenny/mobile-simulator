@@ -1,0 +1,14 @@
+{
+  "name": "mobile-simulator",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs all",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:firefox": "node scripts/build.mjs firefox",
+    "lint:firefox": "npx web-ext lint -s dist/firefox",
+    "run:firefox": "npx web-ext run -s dist/firefox",
+    "zip": "npm run build && (cd dist/chrome && zip -qr ../chrome.zip .) && npx web-ext build -s dist/firefox -a dist --filename firefox.zip --overwrite-dest"
+  }
+}

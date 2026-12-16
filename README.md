@@ -78,7 +78,8 @@ All header rules are session rules scoped to the simulator tab. They are removed
 
 | Path | Contents |
 |---|---|
-| `manifest.json` | Extension manifest (Manifest V3) |
+| `manifest.base.json` | Shared manifest (Manifest V3); `manifest.chrome.json` and `manifest.firefox.json` hold only the differences |
+| `scripts/build.mjs` | Builds `dist/chrome` and `dist/firefox` |
 | `background.js` | Service worker: header rules, identity injection, navigation reporting |
 | `content/touch.js` | Drag-to-scroll inside device frames |
 | `simulator/` | The simulator page: toolbar, layout and device catalog (`devices.js`) |
@@ -86,6 +87,21 @@ All header rules are session rules scoped to the simulator tab. They are removed
 | `icons/` | Extension icons, with SVG sources in `icons/src/` |
 
 To add a device, add a line to `simulator/devices.js` and its release year to the `YEAR` table, then run `node simulator/devices.js` to check the catalog.
+
+## Build & Firefox
+
+The extension is built from one source for Chrome/Brave and Firefox. `scripts/build.mjs` merges `manifest.base.json` with the browser's override and copies the extension files to `dist/<browser>/`.
+
+```sh
+npm run build            # both browsers (or build:chrome / build:firefox)
+npm run lint:firefox     # web-ext lint on dist/firefox
+npm run run:firefox      # start Firefox with the extension loaded
+npm run zip              # dist/chrome.zip and dist/firefox.zip
+```
+
+- **Chrome / Brave:** open `chrome://extensions`, turn on Developer mode, **Load unpacked**, choose `dist/chrome`.
+- **Firefox 128 or newer:** open `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on**, choose `dist/firefox/manifest.json`. Or use `npm run run:firefox`.
+- **Permanent install in Firefox:** sign `dist/firefox.zip` on [addons.mozilla.org](https://addons.mozilla.org/developers/) as an **unlisted** add-on. You get a signed `.xpi` without a public listing.
 
 ## License
 

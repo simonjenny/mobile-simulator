@@ -3,7 +3,6 @@
   "name": "Mobile Simulator",
   "version": "0.4.0",
   "description": "Preview the current tab inside phone and tablet frames.",
-  "minimum_chrome_version": "110",
   "permissions": [
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",
@@ -15,9 +14,6 @@
   "host_permissions": [
     "<all_urls>"
   ],
-  "background": {
-    "service_worker": "background.js"
-  },
   "action": {
     "default_title": "Open in Mobile Simulator (Alt+Shift+M)",
     "default_icon": {
